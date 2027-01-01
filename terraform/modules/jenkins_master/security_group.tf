@@ -23,11 +23,11 @@ resource "aws_vpc_security_group_ingress_rule" "ssh_from_my_ip" {
   to_port     = 22
 }
 
-# This permits HTTP from any IPv4 address; consider narrowing it for production.
+# HTTP is restricted to the administrator address, like the SSH rule above.
 resource "aws_vpc_security_group_ingress_rule" "allow_http" {
   security_group_id = aws_security_group.master-sg.id
   # cidr_ipv4 expects a single CIDR string rather than a list.
-  cidr_ipv4   = "0.0.0.0/0"
+  cidr_ipv4   = "${var.ip_admin}/32"
   from_port   = 80
   ip_protocol = "tcp"
   to_port     = 80

@@ -12,3 +12,9 @@ variable "vpc_id" {
   description = "ID of the VPC where the RDS will be provisioned"
   type        = string
 }
+
+variable "deletion_protection" {
+  description = "Blocks database deletion. When false, the database is deleted without a final snapshot."
+  type        = bool
+  default     = true
+}
