@@ -49,4 +49,6 @@ module "rds" {
   vpc_id          = module.network.vpc_id
   agent_sg        = module.jenkins_agents.security_group_id
   agent_subnet_id = module.network.private_subnets_ids
+
+  deletion_protection = var.rds_deletion_protection
 }

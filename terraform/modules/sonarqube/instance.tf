@@ -21,6 +21,12 @@ resource "aws_instance" "sonarqube" {
     Name    = "Jenkins-Sonarqube"
     Project = "forum-hub"
   }
+
+  # A newer AMI would force replacement and destroy the data on this instance.
+  # To upgrade the image, back up first and replace the instance explicitly.
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
 
 resource "aws_ec2_instance_state" "sonarqube-state" {

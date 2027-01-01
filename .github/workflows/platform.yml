@@ -46,7 +46,7 @@ jobs:
         uses: hashicorp/setup-terraform@v4
 
       - name: Terraform Format
-        run: terraform fmt -check
+        run: terraform fmt -check -recursive
         continue-on-error: false
 
       - name: Terraform Init
@@ -68,14 +68,7 @@ jobs:
           TF_VAR_region: ${{ vars.REGION }}
           TF_VAR_ip_admin: ${{ secrets.IP_ADMIN }}
           TF_VAR_vpc_cidr: ${{ vars.VPC_CIDR }}
-        run: terraform plan -out=tfplan
-      
-      - name: Upload Terraform Plan
-        uses: actions/upload-artifact@v4
-        with:
-          name: tfplan
-          path: terraform/tfplan
-          retention-days: 1
+        run: terraform plan
 
   terraform-apply:
     name: terraform apply
@@ -103,14 +96,25 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
 
-      - name: Download Terraform Plan
-        uses: actions/download-artifact@v4
-        with:
-          name: tfplan
-          path: terraform/
-      
       - name: Terraform Init
         run: terraform init
 
+      # The plan can contain sensitive values, so it is created and applied in
+      # this job and never published as an artifact.
+      - name: Generate tfvars
+        env:
+          PUBLIC_SUBNETS_CIDR: ${{ vars.PUBLIC_SUBNETS_CIDR }}
+          PRIVATE_SUBNETS_CIDR: ${{ vars.PRIVATE_SUBNETS_CIDR }}
+        run: |
+          printf 'public_subnets_cidr = %s\n' "$PUBLIC_SUBNETS_CIDR" > terraform.tfvars
+          printf 'private_subnets_cidr = %s\n' "$PRIVATE_SUBNETS_CIDR" >> terraform.tfvars
+
+      - name: Terraform Plan
+        env:
+          TF_VAR_region: ${{ vars.REGION }}
+          TF_VAR_ip_admin: ${{ secrets.IP_ADMIN }}
+          TF_VAR_vpc_cidr: ${{ vars.VPC_CIDR }}
+        run: terraform plan -out=tfplan
+
       - name: Terraform Apply
-        run: terraform apply -auto-approve tfplan
+        run: terraform apply tfplan
